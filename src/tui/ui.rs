@@ -11,10 +11,10 @@ use ratatui::{
 use crate::tui::app::{App, Screen, StudyPhase};
 
 // Color palette — phosphor green on black
-const GREEN: Color = Color::Rgb(0, 255, 65);
-const BRIGHT_GREEN: Color = Color::Rgb(57, 255, 20);
-const DIM_GREEN: Color = Color::Rgb(0, 153, 39);
-const DARK_GREEN: Color = Color::Rgb(0, 80, 20);
+const GREEN: Color = Color::Rgb(0, 255, 200);
+const BRIGHT_GREEN: Color = Color::Rgb(160, 255, 230);
+const DIM_GREEN: Color = Color::Rgb(0, 128, 100);
+const DARK_GREEN: Color = Color::Rgb(0, 50, 40);
 const BG: Color = Color::Rgb(0, 0, 0);
 const YELLOW: Color = Color::Rgb(255, 255, 0);
 const ORANGE: Color = Color::Rgb(255, 165, 0);
