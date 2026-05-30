@@ -135,3 +135,98 @@ pub fn save(data: &ProgressData) {
     fs::write(&tmp_path, &json).expect("failed to write temp progress file");
     fs::rename(&tmp_path, &path).expect("failed to atomically rename progress file");
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn card_key_joins_deck_and_card() {
+        assert_eq!(
+            ProgressData::card_key("rust", "ownership"),
+            "rust::ownership"
+        );
+    }
+
+    #[test]
+    fn new_cards_count_as_due() {
+        let data = ProgressData::default();
+        // Nothing reviewed yet, so all card ids are treated as due.
+        let due = data.due_count("rust", &["a", "b", "c"]);
+        assert_eq!(due, 3);
+    }
+
+    #[test]
+    fn reviewed_card_with_future_interval_is_not_due() {
+        let mut data = ProgressData::default();
+        // A correct review schedules the card 1 day out, so it is no longer due.
+        data.get_card("rust", "a").review(4);
+        let due = data.due_count("rust", &["a", "b"]);
+        assert_eq!(due, 1); // only "b" (never reviewed) remains due
+    }
+
+    #[test]
+    fn learned_count_only_counts_reviewed_cards() {
+        let mut data = ProgressData::default();
+        data.get_card("rust", "a").review(4);
+        assert_eq!(data.learned_count("rust", &["a", "b", "c"]), 1);
+        assert_eq!(data.learned_count("rust", &[]), 0);
+    }
+
+    #[test]
+    fn overall_accuracy_is_zero_with_no_reviews() {
+        let data = ProgressData::default();
+        assert_eq!(data.overall_accuracy(), 0.0);
+    }
+
+    #[test]
+    fn overall_accuracy_aggregates_across_cards() {
+        let mut data = ProgressData::default();
+        // One card answered correctly, one card failed: 1/2 correct = 50%.
+        data.get_card("rust", "a").review(5); // quality >= 3 -> correct
+        data.get_card("rust", "b").review(1); // quality < 3 -> incorrect
+        assert!((data.overall_accuracy() - 50.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn first_streak_update_sets_streak_to_one() {
+        let mut data = ProgressData::default();
+        assert_eq!(data.streak, 0);
+        data.update_streak();
+        assert_eq!(data.streak, 1);
+        assert!(data.last_review_date.is_some());
+    }
+
+    #[test]
+    fn same_day_streak_update_is_idempotent() {
+        let mut data = ProgressData::default();
+        data.update_streak();
+        let after_first = data.streak;
+        data.update_streak(); // same day again
+        assert_eq!(data.streak, after_first);
+    }
+
+    #[test]
+    fn broken_streak_resets_to_one() {
+        let mut data = ProgressData {
+            streak: 9,
+            // last review was long ago (neither today nor yesterday)
+            last_review_date: Some("2000-01-01".to_string()),
+            ..Default::default()
+        };
+        data.update_streak();
+        assert_eq!(data.streak, 1);
+    }
+
+    #[test]
+    fn consecutive_day_streak_increments() {
+        let yesterday = (chrono::Utc::now().date_naive() - chrono::Duration::days(1)).to_string();
+        let mut data = ProgressData {
+            streak: 4,
+            last_review_date: Some(yesterday),
+            ..Default::default()
+        };
+        data.update_streak();
+        assert_eq!(data.streak, 5);
+    }
+}

@@ -81,15 +81,12 @@ impl App {
             .cards
             .iter()
             .enumerate()
-            .filter(|(_, card)| {
-                match self
-                    .progress
-                    .get_card_readonly(&deck.id, &card.id)
-                {
+            .filter(
+                |(_, card)| match self.progress.get_card_readonly(&deck.id, &card.id) {
                     Some(p) => p.is_due(),
                     None => true,
-                }
-            })
+                },
+            )
             .map(|(i, _)| i)
             .collect();
 
@@ -151,5 +148,111 @@ impl App {
                     || card.tags.iter().any(|t| t.to_lowercase().contains(&search))
             })
             .collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::card::Card;
+
+    fn card(id: &str, front: &str, back: &str, tags: &[&str]) -> Card {
+        Card {
+            id: id.to_string(),
+            front: front.to_string(),
+            back: back.to_string(),
+            code: None,
+            tags: tags.iter().map(|t| t.to_string()).collect(),
+        }
+    }
+
+    fn fixture_app() -> App {
+        let deck = Deck {
+            id: "rust".to_string(),
+            name: "Rust".to_string(),
+            description: "test deck".to_string(),
+            cards: vec![
+                card("a", "What is ownership?", "Memory model", &["memory"]),
+                card("b", "What is a borrow?", "A reference", &["memory", "refs"]),
+                card("c", "What is a trait?", "An interface", &["traits"]),
+            ],
+        };
+        App::new(vec![deck], ProgressData::default())
+    }
+
+    #[test]
+    fn browse_empty_search_returns_all_cards() {
+        let app = fixture_app();
+        assert_eq!(app.browse_cards().len(), 3);
+    }
+
+    #[test]
+    fn browse_search_matches_front_back_and_tags() {
+        let mut app = fixture_app();
+
+        // Matches a tag shared by two cards.
+        app.browse_search = "memory".to_string();
+        assert_eq!(app.browse_cards().len(), 2);
+
+        // Matches text on the back of a single card.
+        app.browse_search = "interface".to_string();
+        let hits = app.browse_cards();
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].1.id, "c");
+    }
+
+    #[test]
+    fn browse_search_is_case_insensitive() {
+        let mut app = fixture_app();
+        app.browse_search = "OWNERSHIP".to_string();
+        assert_eq!(app.browse_cards().len(), 1);
+    }
+
+    #[test]
+    fn browse_search_no_match_returns_empty() {
+        let mut app = fixture_app();
+        app.browse_search = "nonexistent-term".to_string();
+        assert!(app.browse_cards().is_empty());
+    }
+
+    #[test]
+    fn start_study_selects_all_due_cards_and_resets_session() {
+        let mut app = fixture_app();
+        app.start_study(0);
+        // No prior progress => every card is new => all due.
+        assert_eq!(app.study_card_indices.len(), 3);
+        assert_eq!(app.study_pos, 0);
+        assert_eq!(app.study_phase, StudyPhase::Front);
+        assert_eq!(app.study_session_total, 0);
+        assert_eq!(app.screen, Screen::Study);
+        assert!(!app.study_done());
+    }
+
+    #[test]
+    fn rate_card_advances_and_tracks_session_score() {
+        let mut app = fixture_app();
+        app.start_study(0);
+
+        app.rate_card(5); // correct
+        assert_eq!(app.study_pos, 1);
+        assert_eq!(app.study_session_total, 1);
+        assert_eq!(app.study_session_correct, 1);
+        assert_eq!(app.study_phase, StudyPhase::Front);
+
+        app.rate_card(1); // incorrect
+        assert_eq!(app.study_pos, 2);
+        assert_eq!(app.study_session_total, 2);
+        assert_eq!(app.study_session_correct, 1);
+    }
+
+    #[test]
+    fn study_done_after_all_cards_rated() {
+        let mut app = fixture_app();
+        app.start_study(0);
+        for _ in 0..app.study_card_indices.len() {
+            app.rate_card(4);
+        }
+        assert!(app.study_done());
+        assert!(app.current_study_card().is_none());
     }
 }
