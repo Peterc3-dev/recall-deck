@@ -1,12 +1,12 @@
-/// SuperMemo 2 spaced repetition algorithm implementation.
-///
-/// Quality ratings:
-///   0 - Complete blackout
-///   1 - Incorrect, but remembered upon seeing answer
-///   2 - Incorrect, but answer seemed easy to recall
-///   3 - Correct with serious difficulty (hard)
-///   4 - Correct with some hesitation (good)
-///   5 - Perfect response (easy)
+//! SuperMemo 2 spaced repetition algorithm implementation.
+//!
+//! Quality ratings:
+//!   0 - Complete blackout
+//!   1 - Incorrect, but remembered upon seeing answer
+//!   2 - Incorrect, but answer seemed easy to recall
+//!   3 - Correct with serious difficulty (hard)
+//!   4 - Correct with some hesitation (good)
+//!   5 - Perfect response (easy)
 
 use chrono::{NaiveDate, Utc};
 use serde::{Deserialize, Serialize};

@@ -110,7 +110,11 @@ fn print_stats(decks: &[card::Deck], progress: &progress::ProgressData) {
     println!();
 
     let total_cards: usize = decks.iter().map(|d| d.card_count()).sum();
-    let total_reviewed = progress.cards.values().filter(|p| p.total_reviews > 0).count();
+    let total_reviewed = progress
+        .cards
+        .values()
+        .filter(|p| p.total_reviews > 0)
+        .count();
     let total_due: usize = decks
         .iter()
         .map(|deck| {

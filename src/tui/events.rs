@@ -49,23 +49,21 @@ pub fn handle_event(app: &mut App) -> std::io::Result<bool> {
                             _ => return Ok(true),
                         }
                     }
-                    StudyPhase::Front => {
-                        match key.code {
-                            KeyCode::Char(' ') | KeyCode::Enter => {
-                                app.study_phase = StudyPhase::Back;
-                                return Ok(true);
-                            }
-                            KeyCode::Esc => {
-                                app.screen = Screen::Home;
-                                return Ok(true);
-                            }
-                            KeyCode::Char('q') => {
-                                app.running = false;
-                                return Ok(false);
-                            }
-                            _ => return Ok(true),
+                    StudyPhase::Front => match key.code {
+                        KeyCode::Char(' ') | KeyCode::Enter => {
+                            app.study_phase = StudyPhase::Back;
+                            return Ok(true);
                         }
-                    }
+                        KeyCode::Esc => {
+                            app.screen = Screen::Home;
+                            return Ok(true);
+                        }
+                        KeyCode::Char('q') => {
+                            app.running = false;
+                            return Ok(false);
+                        }
+                        _ => return Ok(true),
+                    },
                 }
             }
 
@@ -127,15 +125,11 @@ pub fn handle_event(app: &mut App) -> std::io::Result<bool> {
 
 fn handle_home(app: &mut App, key: KeyCode) {
     match key {
-        KeyCode::Up | KeyCode::Char('k') => {
-            if app.selected_deck > 0 {
-                app.selected_deck -= 1;
-            }
+        KeyCode::Up | KeyCode::Char('k') if app.selected_deck > 0 => {
+            app.selected_deck -= 1;
         }
-        KeyCode::Down | KeyCode::Char('j') => {
-            if app.selected_deck + 1 < app.decks.len() {
-                app.selected_deck += 1;
-            }
+        KeyCode::Down | KeyCode::Char('j') if app.selected_deck + 1 < app.decks.len() => {
+            app.selected_deck += 1;
         }
         KeyCode::Enter => {
             let idx = app.selected_deck;
@@ -147,15 +141,11 @@ fn handle_home(app: &mut App, key: KeyCode) {
 
 fn handle_stats(app: &mut App, key: KeyCode) {
     match key {
-        KeyCode::Left | KeyCode::Char('h') => {
-            if app.stats_deck_idx > 0 {
-                app.stats_deck_idx -= 1;
-            }
+        KeyCode::Left | KeyCode::Char('h') if app.stats_deck_idx > 0 => {
+            app.stats_deck_idx -= 1;
         }
-        KeyCode::Right | KeyCode::Char('l') => {
-            if app.stats_deck_idx + 1 < app.decks.len() {
-                app.stats_deck_idx += 1;
-            }
+        KeyCode::Right | KeyCode::Char('l') if app.stats_deck_idx + 1 < app.decks.len() => {
+            app.stats_deck_idx += 1;
         }
         _ => {}
     }
@@ -163,11 +153,9 @@ fn handle_stats(app: &mut App, key: KeyCode) {
 
 fn handle_browse(app: &mut App, key: KeyCode) {
     match key {
-        KeyCode::Up | KeyCode::Char('k') => {
-            if app.browse_card_idx > 0 {
-                app.browse_card_idx -= 1;
-                app.browse_showing_back = false;
-            }
+        KeyCode::Up | KeyCode::Char('k') if app.browse_card_idx > 0 => {
+            app.browse_card_idx -= 1;
+            app.browse_showing_back = false;
         }
         KeyCode::Down | KeyCode::Char('j') => {
             let max = app.browse_cards().len();
@@ -176,19 +164,15 @@ fn handle_browse(app: &mut App, key: KeyCode) {
                 app.browse_showing_back = false;
             }
         }
-        KeyCode::Left | KeyCode::Char('h') => {
-            if app.browse_deck_idx > 0 {
-                app.browse_deck_idx -= 1;
-                app.browse_card_idx = 0;
-                app.browse_showing_back = false;
-            }
+        KeyCode::Left | KeyCode::Char('h') if app.browse_deck_idx > 0 => {
+            app.browse_deck_idx -= 1;
+            app.browse_card_idx = 0;
+            app.browse_showing_back = false;
         }
-        KeyCode::Right | KeyCode::Char('l') => {
-            if app.browse_deck_idx + 1 < app.decks.len() {
-                app.browse_deck_idx += 1;
-                app.browse_card_idx = 0;
-                app.browse_showing_back = false;
-            }
+        KeyCode::Right | KeyCode::Char('l') if app.browse_deck_idx + 1 < app.decks.len() => {
+            app.browse_deck_idx += 1;
+            app.browse_card_idx = 0;
+            app.browse_showing_back = false;
         }
         KeyCode::Char(' ') => {
             app.browse_showing_back = !app.browse_showing_back;

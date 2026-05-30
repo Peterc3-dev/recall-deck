@@ -2,9 +2,7 @@ use ratatui::{
     layout::{Alignment, Constraint, Direction, Layout, Rect},
     style::{Color, Modifier, Style},
     text::{Line, Span},
-    widgets::{
-        Block, Borders, List, ListItem, Padding, Paragraph, Sparkline, Wrap,
-    },
+    widgets::{Block, Borders, List, ListItem, Padding, Paragraph, Sparkline, Wrap},
     Frame,
 };
 
@@ -32,7 +30,7 @@ pub fn draw(f: &mut Frame, app: &App) {
         .direction(Direction::Vertical)
         .constraints([
             Constraint::Length(3), // header
-            Constraint::Min(1),   // content
+            Constraint::Min(1),    // content
             Constraint::Length(1), // footer
         ])
         .split(size);
@@ -128,21 +126,22 @@ fn draw_home(f: &mut Frame, app: &App, area: Rect) {
         .margin(1)
         .constraints([
             Constraint::Length(3), // welcome
-            Constraint::Min(1),   // deck list
+            Constraint::Min(1),    // deck list
         ])
         .split(area);
 
     // Welcome banner
     let streak_text = if app.progress.streak > 0 {
-        format!("  Streak: {} day{}", app.progress.streak, if app.progress.streak == 1 { "" } else { "s" })
+        format!(
+            "  Streak: {} day{}",
+            app.progress.streak,
+            if app.progress.streak == 1 { "" } else { "s" }
+        )
     } else {
         String::new()
     };
     let welcome = Paragraph::new(Line::from(vec![
-        Span::styled(
-            "Select a deck to study",
-            Style::default().fg(GREEN),
-        ),
+        Span::styled("Select a deck to study", Style::default().fg(GREEN)),
         Span::styled(streak_text, Style::default().fg(YELLOW)),
     ]))
     .alignment(Alignment::Center);
@@ -171,8 +170,7 @@ fn draw_home(f: &mut Frame, app: &App, area: Rect) {
             let line = Line::from(vec![
                 Span::styled(
                     format!("{} ", marker),
-                    Style::default()
-                        .fg(if selected { BRIGHT_GREEN } else { DIM_GREEN }),
+                    Style::default().fg(if selected { BRIGHT_GREEN } else { DIM_GREEN }),
                 ),
                 Span::styled(
                     format!("{:<30}", deck.name),
@@ -234,7 +232,7 @@ fn draw_study(f: &mut Frame, app: &App, area: Rect) {
         .constraints([
             Constraint::Length(1), // progress bar
             Constraint::Length(1), // spacer
-            Constraint::Min(1),   // card content
+            Constraint::Min(1),    // card content
         ])
         .split(area);
 
@@ -291,10 +289,7 @@ fn draw_study(f: &mut Frame, app: &App, area: Rect) {
     match app.study_phase {
         StudyPhase::Front => {
             let hidden = Block::default()
-                .title(Span::styled(
-                    " Answer ",
-                    Style::default().fg(DIM_GREEN),
-                ))
+                .title(Span::styled(" Answer ", Style::default().fg(DIM_GREEN)))
                 .borders(Borders::ALL)
                 .border_style(Style::default().fg(DARK_GREEN))
                 .padding(Padding::new(2, 2, 1, 1));
@@ -337,16 +332,37 @@ fn draw_study(f: &mut Frame, app: &App, area: Rect) {
             // Rating prompt
             lines.push(Line::from(""));
             lines.push(Line::from(vec![
-                Span::styled(" 1 ", Style::default().fg(BG).bg(RED).add_modifier(Modifier::BOLD)),
+                Span::styled(
+                    " 1 ",
+                    Style::default().fg(BG).bg(RED).add_modifier(Modifier::BOLD),
+                ),
                 Span::styled(" Again ", Style::default().fg(RED)),
                 Span::raw("  "),
-                Span::styled(" 2 ", Style::default().fg(BG).bg(ORANGE).add_modifier(Modifier::BOLD)),
+                Span::styled(
+                    " 2 ",
+                    Style::default()
+                        .fg(BG)
+                        .bg(ORANGE)
+                        .add_modifier(Modifier::BOLD),
+                ),
                 Span::styled(" Hard ", Style::default().fg(ORANGE)),
                 Span::raw("  "),
-                Span::styled(" 3 ", Style::default().fg(BG).bg(YELLOW).add_modifier(Modifier::BOLD)),
+                Span::styled(
+                    " 3 ",
+                    Style::default()
+                        .fg(BG)
+                        .bg(YELLOW)
+                        .add_modifier(Modifier::BOLD),
+                ),
                 Span::styled(" Good ", Style::default().fg(YELLOW)),
                 Span::raw("  "),
-                Span::styled(" 4 ", Style::default().fg(BG).bg(GREEN).add_modifier(Modifier::BOLD)),
+                Span::styled(
+                    " 4 ",
+                    Style::default()
+                        .fg(BG)
+                        .bg(GREEN)
+                        .add_modifier(Modifier::BOLD),
+                ),
                 Span::styled(" Easy ", Style::default().fg(GREEN)),
             ]));
 
@@ -395,10 +411,7 @@ fn draw_study_complete(f: &mut Frame, app: &App, area: Rect) {
         Line::from(vec![
             Span::styled("Correct: ", Style::default().fg(DIM_GREEN)),
             Span::styled(
-                format!(
-                    "{}/{}",
-                    app.study_session_correct, app.study_session_total
-                ),
+                format!("{}/{}", app.study_session_correct, app.study_session_total),
                 Style::default().fg(GREEN),
             ),
         ]),
@@ -433,7 +446,7 @@ fn draw_stats(f: &mut Frame, app: &App, area: Rect) {
         .constraints([
             Constraint::Length(5), // overview
             Constraint::Length(8), // deck stats
-            Constraint::Min(5),   // sparkline
+            Constraint::Min(5),    // sparkline
         ])
         .split(area);
 
@@ -521,11 +534,7 @@ fn draw_stats(f: &mut Frame, app: &App, area: Rect) {
             let selected = i == app.stats_deck_idx;
             let marker = if selected { ">" } else { " " };
 
-            let pct = if total > 0 {
-                (learned * 100) / total
-            } else {
-                0
-            };
+            let pct = (learned * 100).checked_div(total).unwrap_or(0);
 
             let bar_width = 20usize;
             let filled = (bar_width * pct) / 100;
@@ -544,13 +553,11 @@ fn draw_stats(f: &mut Frame, app: &App, area: Rect) {
                 Span::styled("=".repeat(filled), Style::default().fg(GREEN)),
                 Span::styled("-".repeat(empty), Style::default().fg(DARK_GREEN)),
                 Span::styled("] ", Style::default().fg(DARK_GREEN)),
+                Span::styled(format!("{:>3}%  ", pct), Style::default().fg(GREEN)),
                 Span::styled(
-                    format!("{:>3}%  ", pct),
-                    Style::default().fg(GREEN),
+                    format!("{} due", due),
+                    Style::default().fg(if due > 0 { YELLOW } else { DIM_GREEN }),
                 ),
-                Span::styled(format!("{} due", due), Style::default().fg(
-                    if due > 0 { YELLOW } else { DIM_GREEN }
-                )),
             ]);
             ListItem::new(line)
         })
@@ -576,9 +583,7 @@ fn draw_stats(f: &mut Frame, app: &App, area: Rect) {
         .cards
         .iter()
         .map(|card| {
-            let progress = app
-                .progress
-                .get_card_readonly(&deck.id, &card.id);
+            let progress = app.progress.get_card_readonly(&deck.id, &card.id);
             match progress {
                 Some(p) => (p.ef * 10.0) as u64,
                 None => 25, // default EF 2.5 -> 25
@@ -609,7 +614,7 @@ fn draw_browse(f: &mut Frame, app: &App, area: Rect) {
         .margin(1)
         .constraints([
             Constraint::Length(3), // deck selector + search
-            Constraint::Min(1),   // card list / detail
+            Constraint::Min(1),    // card list / detail
         ])
         .split(area);
 
@@ -688,13 +693,13 @@ fn draw_browse(f: &mut Frame, app: &App, area: Rect) {
                     Style::default().fg(if selected { BRIGHT_GREEN } else { DIM_GREEN }),
                 ),
                 Span::styled(
-                    truncate_str(&card.front, browse_chunks[0].width.saturating_sub(6) as usize),
+                    truncate_str(
+                        &card.front,
+                        browse_chunks[0].width.saturating_sub(6) as usize,
+                    ),
                     Style::default().fg(if selected { BRIGHT_GREEN } else { GREEN }),
                 ),
-                Span::styled(
-                    truncate_str(&tags_str, 20),
-                    Style::default().fg(DARK_GREEN),
-                ),
+                Span::styled(truncate_str(&tags_str, 20), Style::default().fg(DARK_GREEN)),
             ]);
             ListItem::new(line)
         })
@@ -719,9 +724,7 @@ fn draw_browse(f: &mut Frame, app: &App, area: Rect) {
 
         lines.push(Line::from(Span::styled(
             "Question:",
-            Style::default()
-                .fg(DIM_GREEN)
-                .add_modifier(Modifier::BOLD),
+            Style::default().fg(DIM_GREEN).add_modifier(Modifier::BOLD),
         )));
         lines.push(Line::from(Span::styled(
             &card.front,
@@ -732,9 +735,7 @@ fn draw_browse(f: &mut Frame, app: &App, area: Rect) {
         if app.browse_showing_back {
             lines.push(Line::from(Span::styled(
                 "Answer:",
-                Style::default()
-                    .fg(DIM_GREEN)
-                    .add_modifier(Modifier::BOLD),
+                Style::default().fg(DIM_GREEN).add_modifier(Modifier::BOLD),
             )));
             // Wrap long answer text manually
             for answer_line in card.back.lines() {
@@ -748,9 +749,7 @@ fn draw_browse(f: &mut Frame, app: &App, area: Rect) {
                 lines.push(Line::from(""));
                 lines.push(Line::from(Span::styled(
                     "Code:",
-                    Style::default()
-                        .fg(DIM_GREEN)
-                        .add_modifier(Modifier::BOLD),
+                    Style::default().fg(DIM_GREEN).add_modifier(Modifier::BOLD),
                 )));
                 for code_line in code.lines() {
                     lines.push(Line::from(Span::styled(
@@ -772,16 +771,11 @@ fn draw_browse(f: &mut Frame, app: &App, area: Rect) {
             lines.push(Line::from(""));
             lines.push(Line::from(Span::styled(
                 "Progress:",
-                Style::default()
-                    .fg(DIM_GREEN)
-                    .add_modifier(Modifier::BOLD),
+                Style::default().fg(DIM_GREEN).add_modifier(Modifier::BOLD),
             )));
             lines.push(Line::from(vec![
                 Span::styled("  EF: ", Style::default().fg(DIM_GREEN)),
-                Span::styled(
-                    format!("{:.2}", progress.ef),
-                    Style::default().fg(GREEN),
-                ),
+                Span::styled(format!("{:.2}", progress.ef), Style::default().fg(GREEN)),
                 Span::styled("  Interval: ", Style::default().fg(DIM_GREEN)),
                 Span::styled(
                     format!("{}d", progress.interval),
@@ -800,20 +794,18 @@ fn draw_browse(f: &mut Frame, app: &App, area: Rect) {
             ]));
         }
 
-        let detail = Paragraph::new(lines)
-            .wrap(Wrap { trim: false })
-            .block(
-                Block::default()
-                    .title(Span::styled(
-                        " Detail ",
-                        Style::default()
-                            .fg(BRIGHT_GREEN)
-                            .add_modifier(Modifier::BOLD),
-                    ))
-                    .borders(Borders::ALL)
-                    .border_style(Style::default().fg(DARK_GREEN))
-                    .padding(Padding::new(1, 1, 1, 0)),
-            );
+        let detail = Paragraph::new(lines).wrap(Wrap { trim: false }).block(
+            Block::default()
+                .title(Span::styled(
+                    " Detail ",
+                    Style::default()
+                        .fg(BRIGHT_GREEN)
+                        .add_modifier(Modifier::BOLD),
+                ))
+                .borders(Borders::ALL)
+                .border_style(Style::default().fg(DARK_GREEN))
+                .padding(Padding::new(1, 1, 1, 0)),
+        );
         f.render_widget(detail, browse_chunks[1]);
     } else {
         let empty = Paragraph::new(Span::styled(
